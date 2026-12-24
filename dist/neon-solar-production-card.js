@@ -1,7 +1,7 @@
 /**
  * ╔══════════════════════════════════════════════════════════════╗
  * ║  neon-solar-production-card — solar panel card for HA        ║
- * ║  Version : 2.3.1                                             ║
+ * ║  Version : 2.4.0                                             ║
  * ║  License : MIT                                               ║
  * ╚══════════════════════════════════════════════════════════════╝
  *
@@ -22,7 +22,7 @@
  * Full config reference — see buildConfig() below.
  */
 
-const VERSION = '2.3.1';
+const VERSION = '2.4.0';
 
 // ═══════════════════════════════════════════════════════════════
 //  DEVICE DETECTION
@@ -670,7 +670,7 @@ function buildSparkline(history, colors, unit, dec, historyForecast = [], thresh
     <text x="${W - 2}" y="${threshY - 3}"
       font-family="Rajdhani,monospace" font-size="7" fill="${cold}"
       opacity="0.7" text-anchor="end"
-      letter-spacing="0.5">THRESHOLD ${threshLabel}</text>`;
+      letter-spacing="0.5">${_t('SEUIL')} ${threshLabel}</text>`;
   }
 
   return `<svg viewBox="0 0 ${W} ${PY + H + 22}" width="100%"
@@ -704,7 +704,7 @@ function buildSparkline(history, colors, unit, dec, historyForecast = [], thresh
     <text x="${W * 0.25}" y="${PY + H + 15}">T-18</text>
     <text x="${W * 0.5}"  y="${PY + H + 15}">T-12</text>
     <text x="${W * 0.75}" y="${PY + H + 15}">T-6</text>
-    <text x="${W}"        y="${PY + H + 15}" font-weight="700" opacity="0.75">NOW</text>
+    <text x="${W}"        y="${PY + H + 15}" font-weight="700" opacity="0.75"${_lang === 'fr' ? ' text-anchor="end"' : ''}>${_t('MAINTENANT')}</text>
   </g>
 </svg>`;
 }
@@ -732,7 +732,7 @@ const _EN = {
   'Vitesse d\'animation': 'Animation speed',
   'Seuil de nuit (lux)': 'Night threshold (lux)',
   'Seuil de production (W)': 'Production threshold (W)',
-  'Trace le seuil sur la courbe ; en dessous, le chiffre laisse la place à « Waiting for sun ».': 'Draws the threshold on the sparkline; below it, the value is replaced by "Waiting for sun".',
+  'Trace le seuil sur la courbe ; en dessous, le chiffre laisse la place à « En attente du soleil ».': 'Draws the threshold on the sparkline; below it, the value is replaced by "Waiting for sun".',
   'Historique 24 h': '24h history',
   'Afficher le rendement': 'Show efficiency',
   'Réduire les animations (iPad, mobile)': 'Reduce animations (iPad, mobile)',
@@ -789,6 +789,18 @@ const _EN = {
   'Text-shadow ci-dessus, si renseigné, remplace le glow.': 'The text-shadow above, when set, replaces the glow.',
   'Entités secondaires': 'Secondary entities',
   'RENDEMENT': 'YIELD',
+  'JOUR': 'TODAY',
+  'CAPTEUR': 'SENSOR',
+  'PRÉVISION': 'FORECAST',
+  'Rendement': 'Efficiency',
+  'REND.': 'EFF.',
+  'REND. MOY.': 'AVG EFF.',
+  'MOY': 'AVG',
+  'MAINTENANT': 'NOW',
+  'SEUIL': 'THRESHOLD',
+  'En attente du soleil': 'Waiting for sun',
+  'indisponible': 'unavailable',
+  'inconnu': 'unknown',
   'Affichage': 'Display',
   'Seuils et alertes': 'Thresholds and alerts',
   'Apparence': 'Appearance',
@@ -797,7 +809,7 @@ const _EN = {
   'Effets': 'Effects',
   'Glow': 'Glow',
   'Glow panneau solaire (cellules, animé)': 'Solar panel glow (cells, animated)',
-  'Glow TODAY/SENSOR/FORECAST': 'TODAY/SENSOR/FORECAST glow',
+  'Glow JOUR/CAPTEUR/PRÉVISION': 'TODAY/SENSOR/FORECAST glow',
   'Cyberpunk': 'Cyberpunk',
   'Couleur/intensité par défaut de tous les toggles glow ci-dessus (sauf le glow du titre, qui suit le thème ou title_glow_color, et "Glow panneau solaire" qui suit sa propre logique animée).': 'Default color and intensity of every glow toggle above (except the title glow, which follows the theme or title_glow_color, and the solar panel glow, which has its own animated logic).',
   'Reflet WebGL': 'WebGL reflection',
@@ -923,7 +935,7 @@ const LABELS = {
   speed:         "Vitesse d'animation",
   nightLux:      'Seuil de nuit (lux)',
   threshold:     'Seuil de production (W)',
-  thresholdHint: 'Trace le seuil sur la courbe ; en dessous, le chiffre laisse la place à « Waiting for sun ».',
+  thresholdHint: 'Trace le seuil sur la courbe ; en dessous, le chiffre laisse la place à « En attente du soleil ».',
   history:       'Historique 24 h',
   efficiency:    'Afficher le rendement',
   reduceAnim:    'Réduire les animations (iPad, mobile)',
@@ -1320,7 +1332,7 @@ class NeonSolarCardWebglEditor extends HTMLElement {
         this._toggle('neon_bar_glow', t.neonBarGlow, false);
         this._toggle('neon_badge_glow', t.neonBadgeGlow, false);
         this._toggle('neon_card_glow', t.neonCardGlow, false);
-        this._toggle('neon_mini_glow', 'Glow TODAY/SENSOR/FORECAST');
+        this._toggle('neon_mini_glow', 'Glow JOUR/CAPTEUR/PRÉVISION');
       });
       this._group('Cyberpunk', false, () => {
         this._hint('Couleur/intensité par défaut de tous les toggles glow ci-dessus (sauf le glow du titre, qui suit le thème ou title_glow_color, et "Glow panneau solaire" qui suit sa propre logique animée).');
@@ -2234,17 +2246,17 @@ class NeonSolarCardWebgl extends HTMLElement {
         <div class="hdr-right">
           ${c.daily_entity ? `
           <div class="hdr-mini" id="hdr-daily" data-entity="${_esc(c.daily_entity)}">
-            <div class="hdr-mini-label">TODAY</div>
+            <div class="hdr-mini-label">${_t('JOUR')}</div>
             <div class="hdr-mini-value" id="daily-val">-- kWh</div>
           </div>` : ''}
           ${c.secondary_entity ? `
           <div class="hdr-mini" data-entity="${_esc(c.secondary_entity)}">
-            <div class="hdr-mini-label">${_esc(String(c.secondary_label || 'SENSOR').toUpperCase())}</div>
+            <div class="hdr-mini-label">${_esc(String(c.secondary_label || _t('CAPTEUR')).toUpperCase())}</div>
             <div class="hdr-mini-value"><span id="sec-val">--</span> ${_esc(c.secondary_unit || '')}</div>
           </div>` : ''}
           ${c.forecast_entity ? `
           <div class="hdr-mini" data-entity="${_esc(c.forecast_entity)}">
-            <div class="hdr-mini-label">FORECAST</div>
+            <div class="hdr-mini-label">${_t('PRÉVISION')}</div>
             <div class="hdr-mini-value"><span id="forecast-val">--</span> <span id="forecast-unit">W</span></div>
           </div>` : ''}
         </div>
@@ -2263,7 +2275,7 @@ class NeonSolarCardWebgl extends HTMLElement {
       <!-- ── Efficiency bar ──────────────────────── -->
       ${c.show_efficiency
         ? `<div class="eff-bar-wrap"><div class="eff-bar" id="eff-bar"></div></div>
-           <div class="eff-badge" id="eff-badge"><span class="eff-label">Efficiency</span>-- %</div>`
+           <div class="eff-badge" id="eff-badge"><span class="eff-label">${_t('Rendement')}</span>-- %</div>`
         : ''}
 
       <!-- ── Sparkline ───────────────────────────── -->
@@ -2271,7 +2283,7 @@ class NeonSolarCardWebgl extends HTMLElement {
       <div class="spark-section">
         <div class="spark-header">
           <span class="spark-hdr-label">${_t('ANALYSE 24H')}</span>
-          <span class="spark-hdr-right" id="spark-eff">EFF. -- %</span>
+          <span class="spark-hdr-right" id="spark-eff">${_t('REND.')} -- %</span>
         </div>
         <div class="spark-stats">
           <div class="spark-stat">
@@ -2279,7 +2291,7 @@ class NeonSolarCardWebgl extends HTMLElement {
             <span class="ss-val cold" id="sp-min">--</span>
           </div>
           <div class="spark-stat">
-            <span class="ss-label">AVG</span>
+            <span class="ss-label">${_t('MOY')}</span>
             <span class="ss-val" id="sp-avg">--</span>
           </div>
           <div class="spark-stat">
@@ -2996,13 +3008,13 @@ class NeonSolarCardWebgl extends HTMLElement {
       if (this._cachedEls.valUnit) this._cachedEls.valUnit.textContent = 'W';
     }
 
-    /* ── Threshold: "Waiting for sun" when below ─ */
+    /* ── Threshold: waiting message when below ─ */
     // When power is below the configured threshold, replace the
     // numeric value with a friendly message in the normal text colour.
     if (c.production_threshold && this._cachedEls.valMain) {
       const belowThreshold = power < c.production_threshold;
       if (belowThreshold) {
-        this._cachedEls.valMain.textContent = 'Waiting for sun';
+        this._cachedEls.valMain.textContent = _t('En attente du soleil');
         this._cachedEls.valMain.style.color = '';       // keep original colour
         this._cachedEls.valMain.style.fontSize = `${Math.round(valFs * 0.55)}px`;
         if (this._cachedEls.valUnit) this._cachedEls.valUnit.style.display = 'none';
@@ -3059,7 +3071,7 @@ class NeonSolarCardWebgl extends HTMLElement {
     const eff = Math.round(ratio * 100);
     if (this._cachedEls.effBadge) {
       this._cachedEls.effBadge.innerHTML =
-        `<span class="eff-label">Efficiency</span>${eff}%`;
+        `<span class="eff-label">${_t('Rendement')}</span>${eff}%`;
       const band = eff > 60 ? 2 : eff > 25 ? 1 : 0;
       if (band !== this._lastEffBand) {
         this._lastEffBand = band;
@@ -3263,7 +3275,7 @@ class NeonSolarCardWebgl extends HTMLElement {
     if (this._cachedEls.spMax) this._cachedEls.spMax.textContent = fmtPower(hMax, c.unit, c.decimal_places);
     if (this._cachedEls.spEff) {
       const avgEff = Math.round((hAvg / Math.max(c.max_power, 1)) * 100);
-      this._cachedEls.spEff.textContent = `AVG EFF. ${avgEff}%`;
+      this._cachedEls.spEff.textContent = `${_t('REND. MOY.')} ${avgEff}%`;
     }
 
     // Build sparkline SVG (includes threshold + forecast ghost)
@@ -3342,13 +3354,19 @@ class NeonSolarCardWebgl extends HTMLElement {
 
   /** Dim the card and show a placeholder when the entity is unavailable. */
   _showUnavailable(state) {
-    if (this._unavailable) return;
-    this._unavailable = true;
+    if (this._unavailable === state) return;
+    this._unavailable = state;
+    this._pendingUp = null;   // une mise à jour déjà programmée réécrirait l'ancien chiffre
     if (this._cachedEls?.valMain) {
       this._cachedEls.valMain.textContent  = state === 'unknown' ? '?' : '—';
       this._cachedEls.valMain.style.opacity = '0.35';
+      this._cachedEls.valMain.style.fontSize = '';   // réduite par le message d'attente sous le seuil
     }
-    if (this._cachedEls?.valUnit) this._cachedEls.valUnit.textContent = state;
+    if (this._cachedEls?.valUnit) {
+      this._cachedEls.valUnit.textContent = _t(state === 'unknown' ? 'inconnu' : 'indisponible');
+      this._cachedEls.valUnit.style.display = '';
+    }
+    this._plaqueValue();   // la perspective dépend de la taille du texte
     if (this._cachedEls?.haCard)  this._cachedEls.haCard.style.opacity = '0.55';
   }
 
