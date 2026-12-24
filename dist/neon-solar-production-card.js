@@ -1,7 +1,7 @@
 /**
  * ╔══════════════════════════════════════════════════════════════╗
  * ║  neon-solar-production-card — solar panel card for HA        ║
- * ║  Version : 2.3.0                                             ║
+ * ║  Version : 2.3.1                                             ║
  * ║  License : MIT                                               ║
  * ╚══════════════════════════════════════════════════════════════╝
  *
@@ -22,7 +22,7 @@
  * Full config reference — see buildConfig() below.
  */
 
-const VERSION = '2.3.0';
+const VERSION = '2.3.1';
 
 // ═══════════════════════════════════════════════════════════════
 //  DEVICE DETECTION
@@ -1002,14 +1002,19 @@ class NeonSolarCardWebglEditor extends HTMLElement {
       const parts = key.split('.');
       let o = this._config;
       for (let i = 0; i < parts.length - 1; i++) {
-        if (!o[parts[i]] || typeof o[parts[i]] !== 'object') o[parts[i]] = {};
-        o = o[parts[i]];
+        // pollution de prototype : refus du segment avant tout accès en écriture
+        const p = parts[i];
+        if (p === '__proto__' || p === 'constructor' || p === 'prototype') return;
+        if (!o[p] || typeof o[p] !== 'object') o[p] = {};
+        o = o[p];
       }
       const last = parts[parts.length - 1];
+      if (last === '__proto__' || last === 'constructor' || last === 'prototype') return;
       if (empty) delete o[last]; else o[last] = value;
       const parent = parts.slice(0, -1).reduce((a, k) => a && a[k], this._config);
       if (parent && typeof parent === 'object' && !Object.keys(parent).length) delete this._config[parts[0]];
-    } else if (empty) { delete this._config[key]; }
+    } else if (key === '__proto__' || key === 'constructor' || key === 'prototype') { return; }
+    else if (empty) { delete this._config[key]; }
     else { this._config[key] = value; }
     this.dispatchEvent(new CustomEvent('config-changed',
       { detail: { config: { ...this._config } }, bubbles: true, composed: true }));
