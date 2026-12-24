@@ -77,7 +77,7 @@ weather_entity: weather.home             # optional — icon, rain and frost
 | `secondary_entity`, `secondary_label`, `secondary_unit` | string | — | Any extra sensor, with its label and unit |
 | `weather_entity` | string | — | Header icon, rain and frost |
 | `luminosity_entity` / `night_threshold` | string / number | — / `10` | Light sensor; at or below the threshold (lux) the card switches to night |
-| `production_threshold` | number | — | Draws a line on the sparkline; below it (in W), the figure is replaced by "Waiting for sun" ("En attente du soleil" in French) |
+| `production_threshold` | number | — | Draws a line on the sparkline; below it (in W), the figure is replaced by "Waiting for sun" |
 | `decimal_places` | number | `0` | Decimals of the minimum, average and maximum under the sparkline |
 | `show_history` / `show_efficiency` | bool | `true` | Sparkline / percentage of peak power |
 | `reduce_animations` | bool | `true` on mobile, else `false` | Fewer animations |
@@ -102,7 +102,7 @@ The other `sheen_*`, `value_*`, `rain_*` and `frost_*` settings, along with the 
 
 ## ❓ FAQ
 
-**Which languages are supported?** English and French. The editor follows your Home Assistant language: French if it is French, English otherwise. Since 2.4.0 the card itself is fully translated as well, short labels and messages included.
+**Which languages are supported?** English and French. The editor follows your Home Assistant language: French if it is French, English otherwise. The short labels on the card itself (TODAY, SENSOR, FORECAST, NOW) and "Waiting for sun" stay in English on purpose, whatever the language.
 
 **Only a few cells light up at full sun.** Set `max_power` to the real peak power of your panels, in watts. If your sensor reports kilowatts, also set `input_unit: kW`.
 
