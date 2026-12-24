@@ -102,7 +102,7 @@ The other `sheen_*`, `value_*`, `rain_*` and `frost_*` settings, along with the 
 
 ## ❓ FAQ
 
-**Which languages are supported?** English and French. The editor and the card texts follow your Home Assistant language: French if it is French, English otherwise.
+**Which languages are supported?** English and French. The editor follows your Home Assistant language: French if it is French, English otherwise. On the card itself, the default title and the 24-hour heading are translated; the short labels (`TODAY`, `FORECAST`, `Efficiency`, `MIN`, `AVG`, `MAX`) and "Waiting for sun" stay in English.
 
 **Only a few cells light up at full sun.** Set `max_power` to the real peak power of your panels, in watts. If your sensor reports kilowatts, also set `input_unit: kW`.
 
